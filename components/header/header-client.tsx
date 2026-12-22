@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Menu, Phone, X } from "lucide-react";
 import { useState } from "react";
 import { LogoMark } from "@/components/logo-mark";
+import { telHref } from "@/lib/contact-links";
 import type { Company, Product, Service } from "@/lib/content-types";
 
 const navItems = [
@@ -23,10 +24,14 @@ export function HeaderClient({ company, products, services }: { company: Company
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="bg-navy px-4 py-2 text-sm text-white sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Phone className="h-4 w-4 text-amber" aria-hidden="true" />
-            <span>{company.phone}</span>
-          </div>
+          {company.phone ? (
+            <a href={telHref(company.phone)} className="flex items-center gap-2 hover:text-amber">
+              <Phone className="h-4 w-4 text-amber" aria-hidden="true" />
+              <span>{company.phone}</span>
+            </a>
+          ) : (
+            <span />
+          )}
           <div className="flex gap-4 font-semibold">
             <Link href="/tenders" className="hover:text-amber">
               Bid Specs
@@ -79,7 +84,9 @@ export function HeaderClient({ company, products, services }: { company: Company
             type="button"
             className="focus-ring rounded-md border border-slate-300 p-2 text-navy lg:hidden"
             onClick={() => setOpen((value) => !value)}
-            aria-label="Toggle navigation"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
           >
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -87,7 +94,7 @@ export function HeaderClient({ company, products, services }: { company: Company
       </nav>
 
       {open ? (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
+        <div id="mobile-navigation" className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
           <div className="mx-auto grid max-w-7xl gap-2">
             <MobileLink href="/services" label="Services" onClick={() => setOpen(false)} />
             <MobileLink href="/products" label="Products" onClick={() => setOpen(false)} />

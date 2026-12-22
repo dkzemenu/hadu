@@ -1,4 +1,5 @@
 import { ProductCard } from "@/components/cards";
+import { EmptyState } from "@/components/empty-state";
 import { PageHero } from "@/components/page-hero";
 import { getProducts } from "@/lib/cms";
 
@@ -26,11 +27,15 @@ export default async function ProductsPage() {
               </span>
             ))}
           </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <ProductCard key={product.slug} product={product} />
-            ))}
-          </div>
+          {products.length > 0 ? (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {products.map((product) => (
+                <ProductCard key={product.slug} product={product} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState />
+          )}
         </div>
       </section>
     </>

@@ -8,6 +8,8 @@ export const metadata = {
 
 export default async function AboutPage() {
   const { company, companyProfile, values } = await getSiteSettings();
+  const phones = [company.phone, company.secondaryPhone].filter(Boolean).join(" / ");
+  const officeText = [company.address, phones && `Contact: ${phones}`, company.email && `Email: ${company.email}`].filter(Boolean).join(". ");
 
   return (
     <>
@@ -33,7 +35,7 @@ export default async function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="bg-cloud px-4 py-16 sm:px-6 lg:px-8">
+      <section className="bg-cloud px-4 py-16 sm:px-6 lg:px-8" hidden={values.length === 0}>
         <div className="mx-auto max-w-7xl">
           <SectionHeading eyebrow="Values" title="Operating principles" />
           <div className="mt-8 grid gap-5 md:grid-cols-4">
@@ -49,7 +51,7 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-7xl">
           <SectionHeading eyebrow="Company details" title="Legal, management and resource profile" />
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            <InfoBlock title="Office address" text={`${company.address}. Contact: ${company.phone} / ${company.secondaryPhone}. Email: ${company.email}.`} />
+            <InfoBlock title="Office address" text={officeText} />
             <InfoBlock title="Registration" text="The profile includes taxpayer registration, VAT registration, business license, trade name, and business competency certificate sections for tender review." />
             <InfoBlock title="Main objective" text={companyProfile.objective} />
           </div>
@@ -73,6 +75,8 @@ function InfoBlock({ title, text }: { title: string; text: string }) {
 }
 
 function ListBlock({ title, items }: { title: string; items: string[] }) {
+  if (items.length === 0) return null;
+
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-xl font-bold text-navy">{title}</h2>

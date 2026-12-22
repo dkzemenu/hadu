@@ -1,12 +1,24 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/button-link";
+import { CmsImage } from "@/components/cms-image";
 import { getServiceBySlug } from "@/lib/cms";
 import type { Service } from "@/lib/content-types";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const service = await getServiceBySlug(slug);
-  return { title: service?.title ?? "Service" };
+  if (!service) return { title: "Service not found" };
+
+  return {
+    title: service.title,
+    description: service.summary,
+    openGraph: {
+      title: service.title,
+      description: service.summary,
+      ...(service.image ? { images: [service.image] } : {})
+    }
+  };
 }
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -29,7 +41,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               </ButtonLink>
             </div>
           </div>
-          {service.image ? <img src={service.image} alt="" className="h-80 w-full rounded-lg object-cover shadow-soft" /> : <div className="h-80 w-full rounded-lg bg-cloud shadow-soft" aria-hidden="true" />}
+          <CmsImage src={service.image} alt={service.title} className="h-80 w-full rounded-lg shadow-soft" sizes="(min-width: 1024px) 600px, 100vw" priority />
         </div>
       </section>
       <section className="px-4 py-16 sm:px-6 lg:px-8">
@@ -44,6 +56,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 }
 
 function DetailList({ title, items }: { title: string; items: Service["scope"] }) {
+  if (items.length === 0) return null;
+
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-xl font-bold text-navy">{title}</h2>

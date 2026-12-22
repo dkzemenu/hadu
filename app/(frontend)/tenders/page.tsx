@@ -1,4 +1,5 @@
 import { DocumentCard, ProjectCard } from "@/components/cards";
+import { EmptyState } from "@/components/empty-state";
 import { PageHero } from "@/components/page-hero";
 import { SectionHeading } from "@/components/section-heading";
 import { getProjects, getTenderDocuments } from "@/lib/cms";
@@ -24,14 +25,20 @@ export default async function TendersPage() {
             title="Tender document library"
             description="Download company registration, licensing, and compliance documents for tender evaluation."
           />
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {tenderDocuments.map((document) => (
-              <DocumentCard key={document.title} document={document} />
-            ))}
-          </div>
+          {tenderDocuments.length > 0 ? (
+            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {tenderDocuments.map((document) => (
+                <DocumentCard key={document.title} document={document} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10">
+              <EmptyState text="Tender documents are available on request. Please contact us." />
+            </div>
+          )}
         </div>
       </section>
-      <section className="bg-cloud px-4 py-16 sm:px-6 lg:px-8">
+      <section className="bg-cloud px-4 py-16 sm:px-6 lg:px-8" hidden={projects.length === 0}>
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="Experience"

@@ -87,8 +87,14 @@ export type CompanyProfile = {
   equipment: string[];
 };
 
+export type HomeContent = {
+  heroEyebrow: string;
+  heroDescription: string;
+};
+
 export type SiteSettings = {
   company: Company;
+  home: HomeContent;
   stats: Stat[];
   values: string[];
   companyProfile: CompanyProfile;

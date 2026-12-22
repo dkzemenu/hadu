@@ -1,4 +1,5 @@
 import { ProjectCard } from "@/components/cards";
+import { EmptyState } from "@/components/empty-state";
 import { PageHero } from "@/components/page-hero";
 import { getProjects } from "@/lib/cms";
 import type { Project } from "@/lib/content-types";
@@ -21,8 +22,9 @@ export default async function ProjectsPage() {
       />
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <StatusGroup title="Completed projects" projects={completed} />
-          <div className="mt-14">
+          {projects.length === 0 ? <EmptyState /> : null}
+          <div className="grid gap-14">
+            <StatusGroup title="Completed projects" projects={completed} />
             <StatusGroup title="Ongoing projects" projects={ongoing} />
           </div>
         </div>
@@ -32,6 +34,8 @@ export default async function ProjectsPage() {
 }
 
 function StatusGroup({ title, projects }: { title: string; projects: Project[] }) {
+  if (projects.length === 0) return null;
+
   return (
     <div>
       <h2 className="text-2xl font-bold text-navy">{title}</h2>

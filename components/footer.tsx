@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { LogoMark } from "@/components/logo-mark";
 import { getProducts, getServices, getSiteSettings } from "@/lib/cms";
+import { telHref } from "@/lib/contact-links";
 
 export async function Footer() {
   const [{ company }, products, services] = await Promise.all([getSiteSettings(), getProducts(), getServices()]);
@@ -18,22 +19,31 @@ export async function Footer() {
             Tender-ready electromechanical supply, installation, documentation, and project support for public and private clients.
           </p>
           <div className="mt-6 grid gap-3 text-sm text-blue-50">
-            <span className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-amber" /> {company.address}
-            </span>
-            <span className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-amber" /> {company.phone}
-            </span>
-            <span className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-amber" /> {company.secondaryPhone}
-            </span>
-            <span className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-amber" /> {company.email}
-            </span>
+            {company.address ? (
+              <span className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" /> {company.address}
+              </span>
+            ) : null}
+            {[company.phone, company.secondaryPhone].filter(Boolean).map((phone) => (
+              <a key={phone} href={telHref(phone)} className="flex items-center gap-2 hover:text-amber">
+                <Phone className="h-4 w-4 shrink-0 text-amber" aria-hidden="true" /> {phone}
+              </a>
+            ))}
+            {company.email ? (
+              <a href={`mailto:${company.email}`} className="flex items-center gap-2 break-all hover:text-amber">
+                <Mail className="h-4 w-4 shrink-0 text-amber" aria-hidden="true" /> {company.email}
+              </a>
+            ) : null}
           </div>
         </div>
-        <FooterList title="Services" items={services.slice(0, 5).map((service) => ({ label: service.title, href: `/services/${service.slug}` }))} />
-        <FooterList title="Products" items={products.slice(0, 5).map((product) => ({ label: product.title, href: `/products/${product.slug}` }))} />
+        <FooterList
+          title="Services"
+          items={[...services.slice(0, 5).map((service) => ({ label: service.title, href: `/services/${service.slug}` })), { label: "All services", href: "/services" }]}
+        />
+        <FooterList
+          title="Products"
+          items={[...products.slice(0, 5).map((product) => ({ label: product.title, href: `/products/${product.slug}` })), { label: "Full catalog", href: "/products" }]}
+        />
         <FooterList
           title="Company"
           items={[
@@ -46,8 +56,10 @@ export async function Footer() {
         />
       </div>
       <div className="mx-auto mt-10 flex max-w-7xl flex-wrap justify-between gap-4 border-t border-white/15 pt-6 text-sm text-blue-100">
-        <span>Copyright © 2026 Hadu Engineering. All rights reserved.</span>
-        <span>@copyright dkz solutions</span>
+        <span>
+          © {new Date().getFullYear()} {company.name}. All rights reserved.
+        </span>
+        <span>Website by dkz solutions</span>
       </div>
     </footer>
   );

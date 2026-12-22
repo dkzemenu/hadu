@@ -665,6 +665,13 @@ export interface SiteSetting {
     mapQuery: string;
     profileUrl: string;
   };
+  home?: {
+    heroEyebrow?: string | null;
+    /**
+     * The headline itself is the company tagline above.
+     */
+    heroDescription?: string | null;
+  };
   stats?:
     | {
         label: string;
@@ -719,6 +726,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         address?: T;
         mapQuery?: T;
         profileUrl?: T;
+      };
+  home?:
+    | T
+    | {
+        heroEyebrow?: T;
+        heroDescription?: T;
       };
   stats?:
     | T

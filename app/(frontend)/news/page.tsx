@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/empty-state";
 import { PageHero } from "@/components/page-hero";
 import { getNewsItems } from "@/lib/cms";
 
@@ -17,6 +18,7 @@ export default async function NewsPage() {
       />
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-5xl gap-6">
+          {newsItems.length === 0 ? <EmptyState text="No news yet. Check back soon." /> : null}
           {newsItems.map((item) => (
             <article key={item.title} className="rounded-lg border border-slate-200 bg-white p-7 shadow-sm">
               <p className="text-sm font-bold uppercase tracking-[0.14em] text-teal">{item.date}</p>

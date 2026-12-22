@@ -1,6 +1,7 @@
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { getSiteSettings } from "@/lib/cms";
+import { telHref, whatsappHref } from "@/lib/contact-links";
 import { ContactForm } from "./contact-form";
 
 export const metadata = {
@@ -9,7 +10,8 @@ export const metadata = {
 
 export default async function ContactPage() {
   const { company } = await getSiteSettings();
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(company.mapQuery)}&output=embed`;
+  const mapSrc = company.mapQuery ? `https://www.google.com/maps?q=${encodeURIComponent(company.mapQuery)}&output=embed` : "";
+  const whatsapp = whatsappHref(company.whatsapp);
 
   return (
     <>
@@ -25,18 +27,24 @@ export default async function ContactPage() {
               <h2 className="text-2xl font-bold text-navy">Office contact</h2>
               <div className="mt-6 grid gap-4 text-slate-700">
                 <ContactLine icon={<MapPin />} text={company.address} />
-                <ContactLine icon={<Phone />} text={company.phone} />
-                <ContactLine icon={<Phone />} text={company.secondaryPhone} />
-                <ContactLine icon={<Mail />} text={company.email} />
+                <ContactLine icon={<Phone />} text={company.phone} href={company.phone ? telHref(company.phone) : undefined} />
+                <ContactLine icon={<Phone />} text={company.secondaryPhone} href={company.secondaryPhone ? telHref(company.secondaryPhone) : undefined} />
+                <ContactLine icon={<Mail />} text={company.email} href={company.email ? `mailto:${company.email}` : undefined} />
               </div>
-              <a
-                href={`https://wa.me/${company.whatsapp}`}
-                className="focus-ring mt-7 inline-flex items-center gap-2 rounded-md bg-teal px-5 py-3 text-sm font-bold text-white hover:bg-teal-hover"
-              >
-                <MessageCircle className="h-4 w-4" /> WhatsApp Quick Contact
-              </a>
+              {whatsapp ? (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener"
+                  className="focus-ring mt-7 inline-flex items-center gap-2 rounded-md bg-teal px-5 py-3 text-sm font-bold text-white hover:bg-teal-hover"
+                >
+                  <MessageCircle className="h-4 w-4" /> WhatsApp Quick Contact
+                </a>
+              ) : null}
             </div>
-            <iframe title="Hadu Engineering map" src={mapSrc} className="mt-6 h-72 w-full rounded-lg border border-slate-200" loading="lazy" />
+            {mapSrc ? (
+              <iframe title={`${company.name} location map`} src={mapSrc} className="mt-6 h-72 w-full rounded-lg border border-slate-200" loading="lazy" />
+            ) : null}
           </div>
           <ContactForm />
         </div>
@@ -45,11 +53,21 @@ export default async function ContactPage() {
   );
 }
 
-function ContactLine({ icon, text }: { icon: React.ReactNode; text: string }) {
+function ContactLine({ icon, text, href }: { icon: React.ReactNode; text: string; href?: string }) {
+  if (!text) return null;
+
   return (
-    <div className="flex items-center gap-3">
-      <span className="text-teal [&_svg]:h-5 [&_svg]:w-5">{icon}</span>
-      <span>{text}</span>
+    <div className="flex items-start gap-3">
+      <span className="mt-0.5 text-teal [&_svg]:h-5 [&_svg]:w-5" aria-hidden="true">
+        {icon}
+      </span>
+      {href ? (
+        <a href={href} className="break-all hover:text-teal">
+          {text}
+        </a>
+      ) : (
+        <span>{text}</span>
+      )}
     </div>
   );
 }

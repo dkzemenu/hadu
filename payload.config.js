@@ -5,6 +5,7 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
 import sharp from "sharp";
 import { buildConfig } from "payload";
+import { revalidateCmsContent } from "./lib/cms-cache.ts";
 import { migrations } from "./migrations/index.ts";
 
 const filename = fileURLToPath(import.meta.url);
@@ -60,6 +61,22 @@ const sortOrderField = {
   }
 };
 
+// Clears the website's cached CMS content after every save or delete (see lib/cms.ts).
+const revalidateHooks = {
+  afterChange: [
+    ({ doc }) => {
+      revalidateCmsContent();
+      return doc;
+    }
+  ],
+  afterDelete: [
+    ({ doc }) => {
+      revalidateCmsContent();
+      return doc;
+    }
+  ]
+};
+
 const imageFields = [
   {
     name: "image",
@@ -87,6 +104,7 @@ const Users = {
 
 const Media = {
   slug: "media",
+  hooks: revalidateHooks,
   access: {
     // Uploaded images and PDFs are shown on the public website.
     read: () => true
@@ -107,6 +125,7 @@ const Media = {
 
 const Products = {
   slug: "products",
+  hooks: revalidateHooks,
   admin: {
     defaultColumns: ["title", "category", "sortOrder", "slug"],
     useAsTitle: "title"
@@ -145,6 +164,7 @@ const Products = {
 
 const Services = {
   slug: "services",
+  hooks: revalidateHooks,
   admin: {
     defaultColumns: ["title", "sortOrder", "slug"],
     useAsTitle: "title"
@@ -163,6 +183,7 @@ const Services = {
 
 const Projects = {
   slug: "projects",
+  hooks: revalidateHooks,
   admin: {
     defaultColumns: ["title", "status", "client"],
     useAsTitle: "title"
@@ -185,6 +206,7 @@ const Projects = {
 
 const News = {
   slug: "news",
+  hooks: revalidateHooks,
   admin: {
     defaultColumns: ["title", "date"],
     useAsTitle: "title"
@@ -198,6 +220,7 @@ const News = {
 
 const Partners = {
   slug: "partners",
+  hooks: revalidateHooks,
   admin: {
     defaultColumns: ["name", "category"],
     useAsTitle: "name"
@@ -212,6 +235,7 @@ const Partners = {
 
 const Documents = {
   slug: "documents",
+  hooks: revalidateHooks,
   admin: {
     defaultColumns: ["title", "type"],
     useAsTitle: "title"
@@ -272,6 +296,9 @@ const Inquiries = {
 const SiteSettings = {
   slug: "siteSettings",
   label: "Site settings",
+  hooks: {
+    afterChange: revalidateHooks.afterChange
+  },
   fields: [
     {
       name: "company",
@@ -287,6 +314,22 @@ const SiteSettings = {
         { name: "address", type: "textarea", required: true },
         { name: "mapQuery", type: "text", required: true },
         { name: "profileUrl", type: "text", required: true }
+      ]
+    },
+    {
+      name: "home",
+      type: "group",
+      label: "Home page",
+      fields: [
+        { name: "heroEyebrow", type: "text", label: "Hero eyebrow (small text above the headline)" },
+        {
+          name: "heroDescription",
+          type: "textarea",
+          label: "Hero description",
+          admin: {
+            description: "The headline itself is the company tagline above."
+          }
+        }
       ]
     },
     {
@@ -332,6 +375,21 @@ export default buildConfig({
     prodMigrations: migrations
   }),
   editor: lexicalEditor(),
+  // A brand-new database gets the starter content from ./data on first start, so the site
+  // is never blank. Set AUTO_SEED=false to turn this off.
+  onInit: async (payload) => {
+    if (process.env.AUTO_SEED === "false") return;
+    try {
+      const { isContentEmpty, seedContent } = await import("./lib/seed.ts");
+      if (await isContentEmpty(payload)) {
+        payload.logger.info("Empty database: loading starter content");
+        await seedContent(payload);
+        payload.logger.info("Starter content loaded");
+      }
+    } catch (error) {
+      payload.logger.error({ err: error, msg: "Loading starter content failed" });
+    }
+  },
   globals: [SiteSettings],
   plugins: [
     s3Storage({

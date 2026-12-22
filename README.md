@@ -33,12 +33,17 @@ The repository includes a `Dockerfile`; AletCloud App hosting builds with it aut
    `DATABASE_URL`, `PAYLOAD_SECRET` (`openssl rand -hex 32`), `NEXT_PUBLIC_SERVER_URL`, the
    `S3_*` values, and `DATABASE_SSL=false` if the database has no TLS.
 5. **Deploy.** Database migrations run automatically when the app starts.
-6. Open `/admin` and create the first admin user, then load content: either enter it in the
-   admin, or run `npm run cms:seed` once from your computer with `DATABASE_URL` pointing at the
-   production database.
+6. Open `/admin` and create the first admin user. On first start with an empty database the
+   app loads the starter content from `data/` automatically (set `AUTO_SEED=false` to turn this
+   off). To re-sync the CMS with `data/` later, run `npm run cms:seed` with `DATABASE_URL`
+   pointing at the database; it also removes products and services that are not in `data/`.
 7. **Domain:** add your domain in AletCloud and create the DNS records it shows at your registrar.
 
 Contact form submissions are stored under **Inquiries** in the admin.
+
+Pages cache CMS content and refresh it automatically whenever something is saved or deleted in
+the admin. After changing collections or fields, create a migration with
+`npm run cms:migrate:create`; it is applied when the app starts.
 
 Test the production image locally:
 

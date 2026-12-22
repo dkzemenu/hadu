@@ -11,6 +11,12 @@ export const company = {
   profileUrl: "/documents/hadu-company-profile.pdf"
 };
 
+export const home = {
+  heroEyebrow: "Engineering, supply & installation",
+  heroDescription:
+    "Hadu Engineering supports public and private clients with electromechanical products, installation coordination, technical documentation, and tender-ready project delivery."
+};
+
 export const stats = [
   { label: "Professional and technical staff", value: "19+" },
   { label: "Largest listed contract value", value: "$15M+" },
