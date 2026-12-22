@@ -13,7 +13,7 @@ export default async function PartnersPage() {
       <PageHero
         eyebrow="Partners"
         title="Manufacturer and supplier relationships that support technical delivery"
-        description="The partner area mirrors the credibility purpose of the Ethiolab reference: clear supplier categories, short descriptions, and room for external manufacturer links."
+        description="Hadu works with manufacturers and suppliers across electrical, energy, and laboratory categories to source reliable, specification-compliant equipment."
       />
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2">

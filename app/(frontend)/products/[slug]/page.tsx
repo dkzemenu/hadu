@@ -1,12 +1,7 @@
 import { Download } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/button-link";
-import { getProductBySlug, getProducts } from "@/lib/cms";
-
-export async function generateStaticParams() {
-  const products = await getProducts();
-  return products.map((product) => ({ slug: product.slug }));
-}
+import { getProductBySlug } from "@/lib/cms";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -34,7 +29,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </a>
             </div>
           </div>
-          <img src={product.image} alt="" className="h-80 w-full rounded-lg object-cover shadow-soft" />
+          {product.image ? <img src={product.image} alt="" className="h-80 w-full rounded-lg object-cover shadow-soft" /> : <div className="h-80 w-full rounded-lg bg-cloud shadow-soft" aria-hidden="true" />}
         </div>
       </section>
       <section className="px-4 py-16 sm:px-6 lg:px-8">

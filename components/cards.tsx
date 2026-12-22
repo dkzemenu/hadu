@@ -5,7 +5,7 @@ import type { Product, Project, Service, TenderDocument } from "@/lib/content-ty
 export function ServiceCard({ service }: { service: Service }) {
   return (
     <Link href={`/services/${service.slug}`} className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-soft">
-      <img src={service.image} alt="" className="h-48 w-full object-cover" />
+      {service.image ? <img src={service.image} alt="" className="h-48 w-full object-cover" /> : <div className="h-48 w-full bg-cloud" aria-hidden="true" />}
       <div className="p-6">
         <h3 className="text-xl font-bold text-navy">{service.title}</h3>
         <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">{service.summary}</p>
@@ -20,7 +20,7 @@ export function ServiceCard({ service }: { service: Service }) {
 export function ProductCard({ product }: { product: Product }) {
   return (
     <Link href={`/products/${product.slug}`} className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-soft">
-      <img src={product.image} alt="" className="h-44 w-full object-cover" />
+      {product.image ? <img src={product.image} alt="" className="h-44 w-full object-cover" /> : <div className="h-44 w-full bg-cloud" aria-hidden="true" />}
       <div className="p-6">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-teal">{product.category}</p>
         <h3 className="mt-2 text-xl font-bold text-navy">{product.title}</h3>
@@ -36,7 +36,7 @@ export function ProductCard({ product }: { product: Product }) {
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-      <img src={project.image} alt="" className="h-48 w-full object-cover" />
+      {project.image ? <img src={project.image} alt="" className="h-48 w-full object-cover" /> : <div className="h-48 w-full bg-cloud" aria-hidden="true" />}
       <div className="p-6">
         <div className="flex flex-wrap gap-2">
           <span className="rounded-full bg-cloud px-3 py-1 text-xs font-bold text-navy">{project.category}</span>

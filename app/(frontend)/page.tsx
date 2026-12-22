@@ -67,7 +67,7 @@ export default async function Home() {
             <SectionHeading
               eyebrow="Products"
               title="Catalog structure for specifications, datasheets, and quote requests"
-              description="The product area follows a category-first approach inspired by Ethiolab, adapted for Hadu’s electromechanical and laboratory supply scope."
+              description="Browse electromechanical and laboratory supply categories, review key specifications, download datasheets, and request a quotation."
             />
             <ButtonLink href="/products" variant="ghost">
               Browse Catalog

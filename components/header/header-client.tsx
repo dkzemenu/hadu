@@ -107,7 +107,7 @@ function MegaMenu({ label, href, children }: { label: string; href: string; chil
       <Link href={href} className="focus-ring rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:text-teal">
         {label}
       </Link>
-      <div className="invisible absolute left-0 top-9 rounded-lg border border-slate-200 bg-white opacity-0 shadow-soft transition group-hover:visible group-hover:opacity-100">
+      <div className="invisible absolute left-0 top-9 rounded-lg border border-slate-200 bg-white opacity-0 shadow-soft transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
         {children}
       </div>
     </div>

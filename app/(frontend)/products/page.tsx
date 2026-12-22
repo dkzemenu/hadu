@@ -15,7 +15,7 @@ export default async function ProductsPage() {
       <PageHero
         eyebrow="Product catalog"
         title="Technical products organized for specifications and quotations"
-        description="The catalog supports procurement teams with category browsing, technical specifications, datasheet placeholders, and direct quote requests."
+        description="The catalog supports procurement teams with category browsing, technical specifications, downloadable datasheets, and direct quote requests."
       />
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">

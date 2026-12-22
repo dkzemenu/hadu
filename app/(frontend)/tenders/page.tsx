@@ -22,7 +22,7 @@ export default async function TendersPage() {
           <SectionHeading
             eyebrow="Downloads"
             title="Tender document library"
-            description="Replace placeholders with signed, approved PDFs before public launch."
+            description="Download company registration, licensing, and compliance documents for tender evaluation."
           />
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {tenderDocuments.map((document) => (

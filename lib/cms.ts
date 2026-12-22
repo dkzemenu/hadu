@@ -4,6 +4,7 @@ import config from "@payload-config";
 import { products as productSeedOrder } from "@/data/products";
 import { services as serviceSeedOrder } from "@/data/services";
 import { getPayload } from "payload";
+import { cache } from "react";
 import type { Company, CompanyProfile, NewsItem, Partner, Product, Project, Service, SiteSettings, Stat, TenderDocument } from "@/lib/content-types";
 
 type PayloadMedia = {
@@ -27,6 +28,7 @@ type ProductDoc = {
   externalImageUrl?: null | string;
   image?: null | PayloadMedia | number | string;
   slug?: null | string;
+  sortOrder?: null | number;
   specs?: null | SpecRow[];
   summary?: null | string;
   title?: null | string;
@@ -38,6 +40,7 @@ type ServiceDoc = {
   relatedProducts?: null | ValueRow[];
   scope?: null | ValueRow[];
   slug?: null | string;
+  sortOrder?: null | number;
   standards?: null | ValueRow[];
   summary?: null | string;
   title?: null | string;
@@ -101,9 +104,16 @@ function mediaUrl(media: PayloadMedia | number | string | null | undefined, fall
   return fallback;
 }
 
-function sortBySlugOrder<T extends { slug: string }>(items: T[], order: string[]) {
-  const index = new Map(order.map((slug, position) => [slug, position]));
-  return [...items].sort((first, second) => (index.get(first.slug) ?? Number.MAX_SAFE_INTEGER) - (index.get(second.slug) ?? Number.MAX_SAFE_INTEGER));
+// Editors set "Display order" in the admin. Items without one fall back to the original
+// seed order, then to creation order (Array.prototype.sort is stable).
+function sortByDisplayOrder<T extends { slug?: null | string; sortOrder?: null | number }>(docs: T[], seedOrder: string[]) {
+  const seedIndex = new Map(seedOrder.map((slug, position) => [slug, position]));
+  const rank = (doc: T) => [doc.sortOrder ?? Number.MAX_SAFE_INTEGER, seedIndex.get(doc.slug ?? "") ?? Number.MAX_SAFE_INTEGER];
+  return [...docs].sort((first, second) => {
+    const [firstOrder, firstSeed] = rank(first);
+    const [secondOrder, secondSeed] = rank(second);
+    return firstOrder - secondOrder || firstSeed - secondSeed;
+  });
 }
 
 function mapProduct(doc: ProductDoc): Product {
@@ -169,14 +179,14 @@ function mapDocument(doc: DocumentDoc): TenderDocument {
   };
 }
 
-export async function getProducts(): Promise<Product[]> {
+export const getProducts = cache(async (): Promise<Product[]> => {
   const payload = await getCMS();
   const result = await payload.find({ collection: "products", limit: 100, sort: "createdAt" });
-  return sortBySlugOrder(
-    result.docs.map((doc) => mapProduct(doc as ProductDoc)),
+  return sortByDisplayOrder(
+    result.docs as ProductDoc[],
     productSeedOrder.map((product) => product.slug)
-  );
-}
+  ).map(mapProduct);
+});
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const payload = await getCMS();
@@ -193,14 +203,14 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   return doc ? mapProduct(doc as ProductDoc) : null;
 }
 
-export async function getServices(): Promise<Service[]> {
+export const getServices = cache(async (): Promise<Service[]> => {
   const payload = await getCMS();
   const result = await payload.find({ collection: "services", limit: 100, sort: "createdAt" });
-  return sortBySlugOrder(
-    result.docs.map((doc) => mapService(doc as ServiceDoc)),
+  return sortByDisplayOrder(
+    result.docs as ServiceDoc[],
     serviceSeedOrder.map((service) => service.slug)
-  );
-}
+  ).map(mapService);
+});
 
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
   const payload = await getCMS();
@@ -241,7 +251,7 @@ export async function getTenderDocuments(): Promise<TenderDocument[]> {
   return result.docs.map((doc) => mapDocument(doc as DocumentDoc));
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const payload = await getCMS();
   const settings = (await payload.findGlobal({ slug: "siteSettings" })) as SiteSettingsDoc;
   const company = settings.company ?? {};
@@ -273,4 +283,18 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       equipment: arrayValues(profile.equipment)
     }
   };
+});
+
+export type InquiryInput = {
+  email: string;
+  inquiryType: string;
+  message: string;
+  name: string;
+  organization: string;
+  phone: string;
+};
+
+export async function createInquiry(data: InquiryInput) {
+  const payload = await getCMS();
+  await payload.create({ collection: "inquiries", data });
 }

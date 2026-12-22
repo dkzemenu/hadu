@@ -2,8 +2,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { s3Storage } from "@payloadcms/storage-s3";
 import sharp from "sharp";
 import { buildConfig } from "payload";
+import { migrations } from "./migrations/index.ts";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -14,8 +16,26 @@ if (!databaseUrl) {
   throw new Error("Missing DATABASE_URL, POSTGRES_URL, or POSTGRES_URL_NON_POOLING for Payload.");
 }
 
+const payloadSecret = process.env.PAYLOAD_SECRET;
+
+if (!payloadSecret && process.env.NODE_ENV === "production") {
+  throw new Error("Missing PAYLOAD_SECRET. Set a long random value before running in production.");
+}
+
 const parsedDatabaseUrl = new URL(databaseUrl);
 parsedDatabaseUrl.searchParams.delete("sslmode");
+
+// DATABASE_SSL: "false" for databases without TLS (e.g. a private network), "verify" to
+// check the server certificate, anything else (default) uses TLS without verification.
+const databaseSsl =
+  process.env.DATABASE_SSL === "false"
+    ? false
+    : { rejectUnauthorized: process.env.DATABASE_SSL === "verify" };
+
+// When S3_BUCKET is set, uploads go to S3-compatible object storage (AletCloud, Supabase,
+// AWS...). Otherwise they are written to public/media on local disk (fine for development,
+// but lost on redeploy in a container).
+const useS3 = Boolean(process.env.S3_BUCKET);
 
 const textArrayField = (name, label) => ({
   name,
@@ -29,6 +49,16 @@ const textArrayField = (name, label) => ({
     }
   ]
 });
+
+const sortOrderField = {
+  name: "sortOrder",
+  type: "number",
+  label: "Display order",
+  admin: {
+    position: "sidebar",
+    description: "Lower numbers appear first on the website. Leave empty to show after ordered items."
+  }
+};
 
 const imageFields = [
   {
@@ -57,8 +87,12 @@ const Users = {
 
 const Media = {
   slug: "media",
+  access: {
+    // Uploaded images and PDFs are shown on the public website.
+    read: () => true
+  },
   upload: {
-    staticDir: path.resolve(dirname, "public/media")
+    staticDir: process.env.MEDIA_DIR || path.resolve(process.cwd(), "public/media")
   },
   admin: {
     useAsTitle: "filename"
@@ -74,11 +108,12 @@ const Media = {
 const Products = {
   slug: "products",
   admin: {
-    defaultColumns: ["title", "category", "slug"],
+    defaultColumns: ["title", "category", "sortOrder", "slug"],
     useAsTitle: "title"
   },
   fields: [
     { name: "title", type: "text", required: true },
+    sortOrderField,
     { name: "slug", type: "text", required: true, unique: true, index: true },
     { name: "category", type: "text", required: true },
     { name: "summary", type: "textarea", required: true },
@@ -111,11 +146,12 @@ const Products = {
 const Services = {
   slug: "services",
   admin: {
-    defaultColumns: ["title", "slug"],
+    defaultColumns: ["title", "sortOrder", "slug"],
     useAsTitle: "title"
   },
   fields: [
     { name: "title", type: "text", required: true },
+    sortOrderField,
     { name: "slug", type: "text", required: true, unique: true, index: true },
     { name: "summary", type: "textarea", required: true },
     ...imageFields,
@@ -200,6 +236,39 @@ const Documents = {
   ]
 };
 
+const Inquiries = {
+  slug: "inquiries",
+  labels: {
+    singular: "Inquiry",
+    plural: "Inquiries"
+  },
+  access: {
+    // Created only by the website's contact form (server-side); staff can read and manage them.
+    create: () => false
+  },
+  admin: {
+    defaultColumns: ["name", "inquiryType", "email", "phone", "createdAt"],
+    useAsTitle: "name"
+  },
+  fields: [
+    { name: "name", type: "text", required: true },
+    { name: "organization", type: "text" },
+    { name: "email", type: "email", required: true },
+    { name: "phone", type: "text" },
+    { name: "inquiryType", type: "text", label: "Inquiry type" },
+    { name: "message", type: "textarea", required: true },
+    {
+      name: "status",
+      type: "select",
+      defaultValue: "New",
+      options: ["New", "In progress", "Closed"],
+      admin: {
+        position: "sidebar"
+      }
+    }
+  ]
+};
+
 const SiteSettings = {
   slug: "siteSettings",
   label: "Site settings",
@@ -251,19 +320,39 @@ export default buildConfig({
     suppressHydrationWarning: true,
     user: Users.slug
   },
-  collections: [Users, Media, Products, Services, Projects, News, Partners, Documents],
+  collections: [Users, Media, Products, Services, Projects, News, Partners, Documents, Inquiries],
   db: postgresAdapter({
     pool: {
       connectionString: parsedDatabaseUrl.toString(),
-      ssl: {
-        rejectUnauthorized: false
-      }
+      ssl: databaseSsl
     },
-    push: process.env.NODE_ENV !== "production"
+    // Development syncs the schema automatically; production applies the files in
+    // ./migrations on startup. After changing collections run: npm run cms:migrate:create
+    push: process.env.NODE_ENV !== "production",
+    prodMigrations: migrations
   }),
   editor: lexicalEditor(),
   globals: [SiteSettings],
-  secret: process.env.PAYLOAD_SECRET || "local-payload-secret-change-before-production",
+  plugins: [
+    s3Storage({
+      enabled: useS3,
+      collections: {
+        media: true
+      },
+      bucket: process.env.S3_BUCKET || "",
+      config: {
+        endpoint: process.env.S3_ENDPOINT || undefined,
+        region: process.env.S3_REGION || "us-east-1",
+        forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== "false",
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || "",
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || ""
+        }
+      }
+    })
+  ],
+  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
+  secret: payloadSecret || "local-payload-secret-for-development-only",
   sharp,
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts")

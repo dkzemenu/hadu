@@ -75,6 +75,7 @@ export interface Config {
     news: News;
     partners: Partner;
     documents: Document;
+    inquiries: Inquiry;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -90,6 +91,7 @@ export interface Config {
     news: NewsSelect<false> | NewsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
+    inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -184,6 +186,10 @@ export interface Media {
 export interface Product {
   id: number;
   title: string;
+  /**
+   * Lower numbers appear first on the website. Leave empty to show after ordered items.
+   */
+  sortOrder?: number | null;
   slug: string;
   category: string;
   summary: string;
@@ -220,6 +226,10 @@ export interface Product {
 export interface Service {
   id: number;
   title: string;
+  /**
+   * Lower numbers appear first on the website. Leave empty to show after ordered items.
+   */
+  sortOrder?: number | null;
   slug: string;
   summary: string;
   /**
@@ -312,6 +322,22 @@ export interface Document {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries".
+ */
+export interface Inquiry {
+  id: number;
+  name: string;
+  organization?: string | null;
+  email: string;
+  phone?: string | null;
+  inquiryType?: string | null;
+  message: string;
+  status?: ('New' | 'In progress' | 'Closed') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -365,6 +391,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'documents';
         value: number | Document;
+      } | null)
+    | ({
+        relationTo: 'inquiries';
+        value: number | Inquiry;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -454,6 +484,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
+  sortOrder?: T;
   slug?: T;
   category?: T;
   summary?: T;
@@ -483,6 +514,7 @@ export interface ProductsSelect<T extends boolean = true> {
  */
 export interface ServicesSelect<T extends boolean = true> {
   title?: T;
+  sortOrder?: T;
   slug?: T;
   summary?: T;
   image?: T;
@@ -557,6 +589,21 @@ export interface DocumentsSelect<T extends boolean = true> {
   description?: T;
   file?: T;
   href?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  name?: T;
+  organization?: T;
+  email?: T;
+  phone?: T;
+  inquiryType?: T;
+  message?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
