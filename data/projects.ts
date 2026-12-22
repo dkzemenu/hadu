@@ -52,7 +52,7 @@ export const projects: Project[] = [
     location: "Bonga Town",
     scope: "Civil and electrical technical works for street lighting, including street light poles, sodium lamps, and cable installation support. Contract amount: 10.23 million ETB.",
     category: "Street Lighting",
-    image: "https://images.unsplash.com/photo-1542776600-e921421a1ffb?auto=format&fit=crop&w=1200&q=80"
+    image: "https://images.unsplash.com/photo-1730424629187-e94e02b52f04?auto=format&fit=crop&w=1200&q=80"
   },
   {
     title: "KEC Mojo-Adama Compound Electrification",

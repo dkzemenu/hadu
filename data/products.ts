@@ -78,7 +78,7 @@ export const products: Product[] = [
     },
     applications: ["Roads", "Commercial buildings", "Compounds and public facilities"],
     datasheet: "/documents/datasheet-street-lighting.pdf",
-    image: "https://images.unsplash.com/photo-1542776600-e921421a1ffb?auto=format&fit=crop&w=1200&q=80"
+    image: "https://images.unsplash.com/photo-1673159109499-990e482907c2?auto=format&fit=crop&w=1200&q=80"
   },
   {
     slug: "chemicals",

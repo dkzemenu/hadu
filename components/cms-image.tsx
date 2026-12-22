@@ -1,16 +1,28 @@
-import Image from "next/image";
+"use client";
 
-// Hosts listed in next.config.mjs images.remotePatterns. Other hosts (any URL an editor
-// pastes) skip resizing instead of breaking the page.
-const optimizedHosts = new Set(["images.unsplash.com", "s3.aletcloud.com"]);
+import Image, { type ImageLoaderProps } from "next/image";
 
-function canOptimize(src: string) {
-  if (src.startsWith("/")) return true;
+// Uploads (local /api/media or AletCloud S3) are resized by the app's own image optimizer,
+// which is fast inside the datacenter (see images.remotePatterns in next.config.mjs).
+const optimizedHosts = new Set(["s3.aletcloud.com"]);
+
+function hostname(src: string) {
   try {
-    return optimizedHosts.has(new URL(src).hostname);
+    return new URL(src).hostname;
   } catch {
-    return false;
+    return "";
   }
+}
+
+// Unsplash resizes on its own CDN, so the browser loads the right size from Unsplash directly
+// instead of the server downloading it first (slow and unreliable from the datacenter).
+function unsplashLoader({ src, width, quality }: ImageLoaderProps) {
+  const url = new URL(src);
+  url.searchParams.set("w", String(width));
+  url.searchParams.set("q", String(quality ?? 75));
+  url.searchParams.set("auto", "format");
+  url.searchParams.set("fit", "crop");
+  return url.toString();
 }
 
 type CmsImageProps = {
@@ -27,9 +39,23 @@ export function CmsImage({ src, alt = "", className, sizes, priority = false }: 
     return <div className={`bg-cloud ${className}`} aria-hidden="true" />;
   }
 
+  const host = src.startsWith("/") ? "" : hostname(src);
+  const isUnsplash = host === "images.unsplash.com";
+  // Any other host an editor pastes is shown as-is rather than breaking the page.
+  const unoptimized = !isUnsplash && host !== "" && !optimizedHosts.has(host);
+
   return (
     <div className={`relative overflow-hidden bg-cloud ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={!canOptimize(src)} className="object-cover" />
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        loader={isUnsplash ? unsplashLoader : undefined}
+        unoptimized={unoptimized}
+        className="object-cover"
+      />
     </div>
   );
 }
